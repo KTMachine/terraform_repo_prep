@@ -10,7 +10,7 @@ terraform {
   }
   # backend S3 Bucket
   backend "s3" {
-    bucket       = "tfstate-lab-47be6f0e84887c14e1687cf379"
+    bucket       = "tfstate-lab-af3a08db37bd3bff2ca15a9674"
     key          = "state-lab/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
@@ -45,5 +45,5 @@ moved {
 resource "aws_ssm_parameter" "owner" {
   name  = "/state-lab/owner"
   type  = "String"
-  value = "Kareem-t"
+  value = "Kareem-t-locktest"
 }
