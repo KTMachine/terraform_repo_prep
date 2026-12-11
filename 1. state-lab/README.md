@@ -16,8 +16,10 @@ Tested with Terraform 1.17.1 and AWS provider 6.x in `us-east-1`. Native S3 lock
 
 ## Architecture
 
+```mermaid
 flowchart LR
   cli[terraform CLI]
+  local[("local terraform.tfstate")]
   subgraph bootstrap["01-bootstrap (local state)"]
     bucket["S3 bucket: versioning, SSE-S3, public access block"]
   end
@@ -26,7 +28,15 @@ flowchart LR
   end
   cli -->|apply| bucket
   cli -->|apply| ssm
-  ssm -. "state + .tflock" .-> bucket
+  bootstrap -. state .-> local
+  lab -. "state + .tflock" .-> bucket
+```
+
+01-bootstrap creates the state bucket and keeps its own state locally, since the bucket can't store state before it exists. 02-lab stores its state and lock file in that bucket.
+
+The backend block hardcodes the bucket name because backend blocks can't use variables. To reuse this setup, leave `bucket` out and pass it at init: `terraform init -backend-config="bucket=<your-bucket>"`.
+
+The `moved` block in 02-lab renames `aws_ssm_parameter.env` to `aws_ssm_parameter.environment`. Without it, Terraform would destroy the old parameter and create a new one.
 
 ## What Terraform state is
 
