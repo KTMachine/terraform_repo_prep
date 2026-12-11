@@ -1,5 +1,9 @@
 # Remote state bootstrap (Terraform + AWS S3)
 
+The moved block renames env to environment without destroying the parameter.
+
+Backend blocks can't use variables, so the bucket is hardcoded here. To reuse this, pass -backend-config=bucket=... at init.
+
 A two-part Terraform setup that stores state remotely in S3 with versioning, encryption and native S3 state locking. Part one bootstraps the bucket. Part two is a small config that uses it as its backend. Locking and recovery were both tested; the output is below.
 
 ```
@@ -9,6 +13,20 @@ A two-part Terraform setup that stores state remotely in S3 with versioning, enc
 ```
 
 Tested with Terraform 1.17.1 and AWS provider 6.x in `us-east-1`. Native S3 locking (`use_lockfile`) needs Terraform 1.10 or later.
+
+## Architecture
+
+flowchart LR
+  cli[terraform CLI]
+  subgraph bootstrap["01-bootstrap (local state)"]
+    bucket["S3 bucket: versioning, SSE-S3, public access block"]
+  end
+  subgraph lab["02-lab (remote state)"]
+    ssm["3 SSM parameters"]
+  end
+  cli -->|apply| bucket
+  cli -->|apply| ssm
+  ssm -. "state + .tflock" .-> bucket
 
 ## What Terraform state is
 

@@ -4,7 +4,7 @@ terraform {
   required_version = ">= 1.10.0"
   required_providers {
     aws = {
-      source = "hashicorp/aws"
+      source  = "hashicorp/aws"
       version = ">= 6.0"
     }
   }
@@ -41,7 +41,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
 
 # S3 Bucket Public Access Block
 resource "aws_s3_bucket_public_access_block" "state" {
-  bucket = aws_s3_bucket.state.id
+  bucket                  = aws_s3_bucket.state.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true

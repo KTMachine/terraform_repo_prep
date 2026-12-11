@@ -37,7 +37,7 @@ resource "aws_ssm_parameter" "environment" {
 }
 moved {
   from = aws_ssm_parameter.env
-  to = aws_ssm_parameter.environment
+  to   = aws_ssm_parameter.environment
 }
 
 
@@ -45,5 +45,5 @@ moved {
 resource "aws_ssm_parameter" "owner" {
   name  = "/state-lab/owner"
   type  = "String"
-  value = "Kareem-t-locktest"
+  value = "Kareem"
 }
